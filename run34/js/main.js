@@ -62,7 +62,7 @@ function lvUnlocked(id) {
 const lvNext = () => lvOrder().find((l) => !lvDone(l.id) && lvUnlocked(l.id)) || null;
 const lvNum = (id) => (id === 'G' ? '★' : String(lvOrder().findIndex((l) => l.id === id) + 1));
 const horrorOpen = () => DEV || lvDone('L13');
-const simsOpen = () => !GUEST && (DEV || lvDone('L30')); // kleines Lebens-Sim nach dem Amerika-Roadtrip-Level
+const simsOpen = () => !GUEST && (DEV || !!save.roadtripHome); // kleines Lebens-Sim, sobald der Roadtrip-Modus bis nach Hause geschafft ist
 const endlessOpen = () => DEV || lvDone('L38');
 const stars = (n, of = 3) => '<i>⭐</i>'.repeat(n) + '<i class="off">⭐</i>'.repeat(of - n);
 
@@ -355,6 +355,8 @@ function showRoadtripDone() {
   const fullTrip = !lastRtStart;
   if (fullTrip && score > (save.best.roadtrip || 0)) save.best.roadtrip = score;
   if (fullTrip) save.roadtripDone = (save.roadtripDone || 0) + 1;
+  const simsNew = !save.roadtripHome && !GUEST; save.roadtripHome = true; // auch ab Tages-Checkpoint: zuhause angekommen = „Daheim“ frei
+  if (simsNew) setTimeout(() => toast('🏠 Neu im Menü: „Daheim“ – euer Haus als kleines Lebens-Spiel!', 3600), 900);
   persist();
   setHud(false); screen = 'over'; scene = null;
   const n = (k) => st.items[k] || 0;
@@ -992,7 +994,6 @@ function onLevelDone(res) {
   save.levels[id] = { done: true, stars: Math.max(prev.stars || 0, res.stars), best: Math.max(prev.best || 0, res.score), quest: prev.quest || res.questDone };
   const unl = [];
   if (id === 'L13' && first) { unl.push('👻 Horror-Modus freigeschaltet!'); unlockAch('horrorlv'); }
-  if (id === 'L30' && first && !GUEST) unl.push('🏠 Neu im Menü: „Daheim“ – euer Haus als kleines Lebens-Spiel!');
   if (id === 'L38' && first) unl.push('♾️ Endlos-Modus freigeschaltet – alle Level in zufälliger Reihenfolge!');
   if (id === 'G') unlockAch('secret');
   if (lvOrder().every((l) => lvDone(l.id))) unlockAch('levels');
