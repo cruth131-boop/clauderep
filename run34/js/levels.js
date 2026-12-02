@@ -2182,7 +2182,7 @@ export function drawScene(g, V, id, off, t, lv) {
 }
 
 // ---------------------------------------------------------------------------
-// Super-Christoph-Kostüme je Level
+// Superhelden-Kostüme je Level
 // ---------------------------------------------------------------------------
 function hatSanta(g, x, y, c = '#d62839') { g.fillStyle = c; g.beginPath(); g.moveTo(x - 11, y); g.quadraticCurveTo(x + 2, y - 26, x + 16, y - 12); g.lineTo(x + 11, y); g.fill(); g.fillStyle = '#fff'; roundRect(g, x - 13, y - 3, 26, 6, 3); g.fill(); g.beginPath(); g.arc(x + 16, y - 12, 4, 0, TAU); g.fill(); }
 function hatChef(g, x, y) { g.fillStyle = '#fff'; g.fillRect(x - 9, y - 10, 18, 10); g.beginPath(); g.arc(x - 6, y - 14, 7, 0, TAU); g.arc(x + 6, y - 14, 7, 0, TAU); g.arc(x, y - 18, 8, 0, TAU); g.fill(); }
@@ -2259,7 +2259,7 @@ export const LEVELS = {
   L15: { icon: '🎄', scene: ['xmasFlat', 'omaXmas'], music: 'deckhalls', len: 105, obstacles: { gift: 3, snowman: 2, smalltree: 2, candlebig: 2 }, items: ['eierlikoer', 'cookie2', 'wine'], quest: { item: 'cookie2', n: 12 }, hero: 'santa' , cleanChase: 2 },
   L16: { icon: '🎡', scene: 'plaerrer', music: 'volksfest', len: 105, obstacles: { 'maß': 3, hayball: 2, carousel: 1, target: 2, dartboard: 2 }, items: ['brezn', 'lebherz', 'domsign'], quest: { item: 'domsign', n: 6 }, hero: 'lederhosen', party: 1, goalRain: '👶' },
   L17: { icon: '🏖️', scene: ['sicily', 'apulia'], music: 'mobile', len: 105, obstacles: { sandcastle: 2, crab: 2, gull: 3, wave: 2, vespa: 2 }, items: ['gelato', 'pizza', 'mussel', 'cocktail'], badItems: ['fig'], bad: 0.3, quest: { avoid: 'fig' }, hero: 'baywatch', figStory: 1 },
-  L18: { icon: '🎭', scene: 'koeln', music: 'cancan', len: 105, obstacles: { confetti: 2, dancer: 2, clown: 2, flyball: 3 }, items: ['kamelle', 'struessjer', 'koelsch'], quest: { item: 'kamelle', n: 15 }, hero: 'flamingo', party: 1, outfit: { top: 'blazer', topColor: 'd', bottom: 'matrose', socks: 'none', shoes: 'docs', extra: ['tophat', 'sweep'] } }, // Kim als Schornsteinfegerin, Christoph als Flamingo
+  L18: { icon: '🎭', scene: 'koeln', music: 'cancan', len: 105, obstacles: { confetti: 2, dancer: 2, clown: 2, flyball: 3 }, items: ['kamelle', 'struessjer', 'koelsch'], quest: { item: 'kamelle', n: 15 }, hero: 'flamingo', party: 1, outfit: { top: 'blazer', topColor: 'd', bottom: 'matrose', socks: 'none', shoes: 'docs', extra: ['tophat', 'sweep'] } }, // Schornsteinfegerin + Flamingo-Held
   L19: { icon: '🎲', scene: 'gameNight', music: 'tetris', len: 120, obstacles: { dice: 3, robber: 2, hourfly: 3 }, items: ['card'], quest: { set: ['wood', 'clay', 'woolres', 'grain', 'ore'] }, hero: 'joker' },
   L20: { icon: '⏳', scene: 'timeclash', world: 'party', music: 'retro', mp3: 'teenage', len: 150, superDrink: 'superdrink', obstacles: { speaker: 3, crate: 3, hourglass: 2, discoball: 3 }, items: ['cocktail2', 'water'], quest: { survive: 1 }, hero: 'dj', checkpoint: 1, party: 1 },
   L21: { icon: '🐒', scene: 'serengeti', world: 'zoo', music: 'safari', len: 105, obstacles: { banana: 3, fence: 2, jeep: 2, parrot: 3, zebra: 1 }, items: ['monkey'], quest: { item: 'monkey', n: 8 }, hero: 'tarzan' },

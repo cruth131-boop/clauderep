@@ -8,6 +8,7 @@ import { MOTIFS } from './motifs.js';
 import { initAudio, sfx, playMusic, stopMusic, setMuted, isMuted, suspendAudio, resumeAudio, hasMp3 } from './audio.js';
 import { LEVELS, PHASE_ICONS } from './levels.js';
 import { RT_STAGES, RT_TRUNK, rtStageName } from './roadtrip.js';
+import { SimsScene } from './sims.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -61,6 +62,7 @@ function lvUnlocked(id) {
 const lvNext = () => lvOrder().find((l) => !lvDone(l.id) && lvUnlocked(l.id)) || null;
 const lvNum = (id) => (id === 'G' ? '★' : String(lvOrder().findIndex((l) => l.id === id) + 1));
 const horrorOpen = () => DEV || lvDone('L13');
+const simsOpen = () => !GUEST && (DEV || lvDone('L30')); // kleines Lebens-Sim nach dem Amerika-Roadtrip-Level
 const endlessOpen = () => DEV || lvDone('L38');
 const stars = (n, of = 3) => '<i>⭐</i>'.repeat(n) + '<i class="off">⭐</i>'.repeat(of - n);
 
@@ -136,6 +138,8 @@ function toMenu() {
   rb.textContent = roadtripOpen() ? '🚗 Roadtrip' : '🔒 Roadtrip (ab 4.12.)';
   rb.classList.toggle('hidden', (!save.won && !DEV) || GUEST);
   $('btn-gift').classList.toggle('hidden', !save.won || GUEST);
+  $('btn-sims').classList.toggle('hidden', !simsOpen());
+  $('btn-sims').textContent = assets.config.sims?.title || '🏠 Daheim';
   document.querySelector('[data-mode="birthday"]').classList.toggle('hidden', GUEST);
   $('btn-who').classList.toggle('hidden', !(GUEST || accessType() === 'guest' || save.won || DEV));
   $('btn-who').textContent = GUEST ? `👤 ${guestName(PROFILE)} · wechseln` : '👥 Wer spielt?';
@@ -743,7 +747,7 @@ async function boot() {
   afterUnlock();
 }
 // ----------------------------------------------------------------- Gäste-Profile
-const guestName = (f) => (f === 'him' ? assets.config.partnerName || 'Christoph' : assets.config.guestNames?.[f] || f);
+const guestName = (f) => (f === 'him' ? assets.config.partnerName || 'Partner' : assets.config.guestNames?.[f] || f);
 function switchProfile(face) {
   try { if (face) localStorage.setItem('br.profile', face); else localStorage.removeItem('br.profile'); localStorage.removeItem('br.profiles'); } catch {}
   location.reload();
@@ -854,6 +858,12 @@ $('btn-ach').addEventListener('click', () => { initAudio(); showAchievements(); 
 $('btn-ach-done').addEventListener('click', toMenu);
 
 $('btn-gift').addEventListener('click', () => { initAudio(); sfx('memory'); showReveal(true); });
+$('btn-sims').addEventListener('click', async () => {
+  await initAudio(); if (!isIOS) goFullscreen();
+  game = null; show(null); setHud(false); screen = 'sims'; paused = false; $('tap-hint').classList.add('hidden');
+  scene = new SimsScene({ state: save.sims, outfit: save.outfit, toast, onTaler: (n) => { const got = earnTaler(n); return fullUI() ? got : 0; }, onSave: (st) => { save.sims = st; persist(); }, onExit: () => toMenu() });
+  if (DEV) window.__sims = scene;
+});
 
 // ----------------------------------------------------------------- Album
 // Alte Schnappschüsse aus früheren Versionen entfernen
@@ -982,6 +992,7 @@ function onLevelDone(res) {
   save.levels[id] = { done: true, stars: Math.max(prev.stars || 0, res.stars), best: Math.max(prev.best || 0, res.score), quest: prev.quest || res.questDone };
   const unl = [];
   if (id === 'L13' && first) { unl.push('👻 Horror-Modus freigeschaltet!'); unlockAch('horrorlv'); }
+  if (id === 'L30' && first && !GUEST) unl.push('🏠 Neu im Menü: „Daheim“ – euer Haus als kleines Lebens-Spiel!');
   if (id === 'L38' && first) unl.push('♾️ Endlos-Modus freigeschaltet – alle Level in zufälliger Reihenfolge!');
   if (id === 'G') unlockAch('secret');
   if (lvOrder().every((l) => lvDone(l.id))) unlockAch('levels');

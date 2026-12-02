@@ -110,7 +110,7 @@ export class Game {
       this.biome = RT_STAGES[this.rtIdx]; this.biomeIdx = this.rtIdx;
       this.stats.worlds = new Set([this.biome.id]);
       const st = this.biome; this.dayBanner = { text: st.day || 'Roadtrip!', sub: rtStageName(st), t: 0 };
-      this.nextHero = rand(40, 60); this.nextOma = Infinity; this.nextChase = Infinity; // nur Kimi, Christoph & Fips
+      this.nextHero = rand(40, 60); this.nextOma = Infinity; this.nextChase = Infinity; // nur das Paar & die Katze
     }
     this.rockets = []; this.booms = []; this.god = false; this.cheat = []; this.facing = 1; this.fireCd = 0; this.prevDuck = false;
     this.hitCount = 0; this.revived = false; this.questDone = false; this.goalT = 0;
@@ -851,7 +851,7 @@ export class Game {
 
   summonFips() { if (!this.dash && this.fips <= 0 && this.biome !== FIPSLAND) this.dash = { x: -50, y: 0, t: 0 }; }
 
-  // Super-Christoph: einfliegen -> landen -> 5 s alles zerstören -> abheben
+  // Superheld: einfliegen -> landen -> 5 s alles zerstören -> abheben
   updateHero(dt) {
     const p = this.p, V = this.V, H0 = this.cfg.heroLines || {};
     const HL = this.lvP?.heroLines, H = HL ? { ...H0, land: HL, out: HL } : H0;

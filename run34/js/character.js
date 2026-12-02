@@ -1331,7 +1331,7 @@ export function drawFaceOn(g, key, expr, x, y, unit) {
 }
 
 // ---------------------------------------------------------------------------
-// Super-Christoph (Superheld; im Horror-Modus als Zombie-Superheld)
+// Super-Partner (Superheld; im Horror-Modus als Zombie-Superheld)
 // ---------------------------------------------------------------------------
 const zombieCache = new WeakMap();
 function zombieFace(img) {
