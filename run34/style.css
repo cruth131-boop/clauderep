@@ -369,3 +369,56 @@ input[type=password] {
 .prof-tile img { width: 52px; height: 60px; object-fit: contain; }
 .prof-tile.kimi { border-color: #ff4fa3; }
 #btn-who { margin-top: 6px; }
+
+/* ---- „Daheim“ (Lebens-Sim): Bedienung über dem Spielfeld ---- */
+#sims-ui { position: fixed; inset: 0; z-index: 6; pointer-events: none; font-weight: 800; color: var(--ink); -webkit-user-select: none; user-select: none; }
+#sims-ui > * { pointer-events: auto; }
+#sims-ui button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.sims-top, .sims-bottom { position: absolute; display: flex; align-items: center; gap: 6px; }
+.sims-top { top: calc(6px + var(--safe-t)); right: 8px; justify-content: flex-end; pointer-events: none !important; }
+.sims-top > * { pointer-events: auto; background: var(--panel); border: 2px solid rgba(255,255,255,.18); border-radius: 12px; padding: 5px 9px; font-size: 13px; white-space: nowrap; }
+.sm-speed { display: flex; gap: 2px; padding: 2px !important; }
+.sm-speed button { background: none; border: 0; border-radius: 9px; padding: 4px 8px; font-size: 14px; line-height: 1; opacity: .6; }
+.sm-speed button.on { background: var(--pink); opacity: 1; }
+#sm-exit { font-size: 15px; padding: 5px 11px; }
+.sims-bottom { bottom: calc(5px + var(--safe-b)); right: 8px; pointer-events: none !important; }
+.sims-bottom > * { pointer-events: auto; }
+.sims-bottom > button { background: var(--panel); border: 2px solid rgba(255,255,255,.18); border-radius: 12px; height: 40px; min-width: 42px; font-size: 19px; padding: 0 6px; }
+.sims-bottom > button:active, #sm-pop button:active { transform: scale(.94); }
+.sims-bottom .sm-face { width: 42px; padding: 0; border-radius: 50%; overflow: hidden; opacity: .55; }
+.sims-bottom .sm-face.on { opacity: 1; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.sm-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sm-gap { flex: 1; pointer-events: none !important; }
+#sm-queue { display: flex; gap: 4px; align-items: center; min-height: 36px; padding: 0 4px; }
+.sm-q { width: 34px; height: 34px; border-radius: 10px; border: 2px solid rgba(255,255,255,.25); background: var(--panel); font-size: 17px; padding: 0; position: relative; overflow: hidden; }
+.sm-q.now { border-color: var(--gold); background: linear-gradient(to top, rgba(62,230,180,.55) var(--p), var(--panel) var(--p)); }
+.sm-hint { font-size: 11px; color: var(--muted); background: var(--panel); border-radius: 10px; padding: 5px 9px; }
+#sm-pop { position: absolute; min-width: 180px; max-width: 240px; background: var(--panel); border: 2px solid var(--gold); border-radius: 16px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); animation: pop .15s; }
+.sm-pop-title { font-size: 12px; color: var(--gold); padding: 2px 8px 5px; }
+#sm-pop button { display: grid; grid-template-columns: 26px 1fr; column-gap: 6px; align-items: center; width: 100%; text-align: left; background: rgba(255,255,255,.08); border: 0; border-radius: 11px; padding: 4px 8px; margin-top: 3px; }
+#sm-pop button span { grid-row: span 2; font-size: 19px; text-align: center; }
+#sm-pop button b { font-size: 13px; line-height: 1.1; }
+#sm-pop.wide { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4px; max-width: 370px; }
+#sm-pop.wide .sm-pop-title { grid-column: span 2; }
+#sm-pop button small { font-size: 10px; color: var(--muted); font-weight: 700; }
+#sm-pop button:disabled { opacity: .45; }
+#sm-modal { position: absolute; inset: 0; background: rgba(10,5,25,.6); display: flex; align-items: center; justify-content: center; padding: 10px; }
+.sm-panel { width: min(520px, 96vw); max-height: 94vh; overflow-y: auto; padding: 12px 14px; text-align: left; -webkit-overflow-scrolling: touch; }
+.sm-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: sticky; top: -12px; background: rgb(27,16,53); margin: -12px -14px 6px; padding: 8px 14px; z-index: 1; border-radius: 20px 20px 0 0; }
+.sm-head h2 { margin: 0; font-size: 18px; color: var(--gold); }
+.sm-head .btn { padding: 4px 12px; font-size: 15px; }
+.sm-panel h3 { font-size: 13px; color: var(--muted); margin: 12px 0 4px; display: flex; align-items: center; gap: 6px; }
+.sm-row { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.sm-ic { font-size: 22px; width: 30px; text-align: center; flex: none; }
+.sm-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sm-tx b { font-size: 14px; } .sm-tx small { font-size: 11px; color: var(--muted); font-weight: 700; }
+.sm-row .btn { padding: 6px 12px; font-size: 14px; flex: none; }
+.sm-row .btn:disabled { opacity: .4; }
+.sm-ok { color: var(--mint); font-size: 12px; flex: none; }
+.sm-bar { width: 90px; height: 9px; border-radius: 9px; background: rgba(255,255,255,.15); overflow: hidden; flex: none; }
+.sm-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--pink), var(--gold)); border-radius: 9px; }
+.sm-walls { display: flex; flex-wrap: wrap; gap: 6px; } .sm-walls .chip { border-width: 3px; }
+.sm-ppl { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.sm-person { background: rgba(255,255,255,.08); border: 0; border-radius: 12px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; }
+.sm-person img, .sm-av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: rgba(255,255,255,.1); flex: none; }
+h3 .sm-av { width: 26px; height: 26px; }
