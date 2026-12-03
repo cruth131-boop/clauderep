@@ -122,6 +122,7 @@ const PROPS = {
  * Figur zeichnen. (x, y) = Fußpunkt bzw. bei Sitz-/Liegeposen die Hüfte.
  * a: { rig, dir, look: { outfit, build, face }, expr, prop, pj }
  */
+const NUDE = { top: 'nude', topColor: 'a', bottom: 'nude', socks: 'none', shoes: 'none', extra: [] };
 export function drawActor(g, x, y, a, t) {
   const c = a.rig?.cur; if (!c) return;
   const look = a.look, P = { lean: c[0], hipY: c[1], dy: c[2], legs: [[c[4], c[5]], [c[6], c[7]]], arms: [[c[8], c[9]], [c[10], c[11]]] };
@@ -130,7 +131,7 @@ export function drawActor(g, x, y, a, t) {
   g.scale(a.dir * (a.scale || 1), a.scale || 1);
   if (c[12]) g.rotate(c[12]);
   const prop = a.prop && PROPS[a.prop];
-  drawCharacter(g, 0, 0, { P, outfit: a.pj && look.pj ? look.pj : look.outfit, build: look.build, faceKey: look.face, expr: a.expr || 'normal', scale: SC, t, headTilt: c[3],
+  drawCharacter(g, 0, 0, { P, outfit: a.nude ? NUDE : a.pj && look.pj ? look.pj : look.outfit, build: look.build, faceKey: look.face, expr: a.expr || 'normal', scale: SC, t, headTilt: c[3],
     after: prop ? (gg, o) => prop(gg, o.hands[0], o.hands[1], t) : null });
   g.restore();
 }

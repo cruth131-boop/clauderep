@@ -180,7 +180,7 @@ export const FRONT = {
   bed(g, y, S) { if (!S.users('bed').length) return; const bh = S.has('boxbed') ? 20 : 16; rr(g, 186, y - bh - 13, 50, 17, 6, '#e06a8a'); g.fillStyle = '#f1a7ba'; rr(g, 184, y - bh - 13, 8, 17, 4, '#f1a7ba'); g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(192, y - bh - 2, 44, 2); },
   shower(g, y, S) {
     const on = S.users('shower').length > 0;
-    g.fillStyle = on ? 'rgba(214,236,246,0.78)' : 'rgba(214,236,246,0.28)'; g.fillRect(286, y - 78, 40, 78);
+    g.fillStyle = on ? 'rgba(214,236,246,0.6)' : 'rgba(214,236,246,0.28)'; g.fillRect(286, y - 78, 40, 78);
     g.strokeStyle = '#9fb6c3'; g.lineWidth = 2; g.strokeRect(286, y - 82, 40, 82); g.fillStyle = '#9fb6c3'; g.fillRect(305, y - 82, 1.5, 82);
     if (on) { g.strokeStyle = 'rgba(120,190,255,0.9)'; g.lineWidth = 1; for (let i = 0; i < 7; i++) { const yy = y - 76 + ((S.t * 90 + i * 13) % 72); g.beginPath(); g.moveTo(290 + i * 5, yy); g.lineTo(289 + i * 5, yy + 6); g.stroke(); } g.fillStyle = 'rgba(255,255,255,0.5)'; for (let i = 0; i < 3; i++) { const u = (S.t * 0.5 + i / 3) % 1; g.globalAlpha = 0.6 * (1 - u); g.beginPath(); g.arc(296 + i * 10, y - 84 - u * 14, 5 + u * 4, 0, TAU); g.fill(); } g.globalAlpha = 1; }
   },

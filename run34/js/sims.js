@@ -998,6 +998,7 @@ export class SimsScene {
   /** Pose, Gegenstand und Gesichtsausdruck aus dem, was die Figur gerade tut */
   pose(a, dt) {
     this.place(a, dt);
+    a.nude = a.act?.opt === 'shower' && !!a.anchor; // geduscht wird ohne Klamotten
     if (this.tech && a.tp) { a.pose = a.tp; a.prop = null; a.expr = 'happy'; a.pj = false; stepRig(a, dt, this.t); return; }
     const act = a.act, md = a.needs ? this.mood(a) : 70;
     let pose = 'stand', prop = null, expr = a.needs ? (md < 30 ? 'sad' : md > 65 ? 'happy' : 'normal') : 'happy';

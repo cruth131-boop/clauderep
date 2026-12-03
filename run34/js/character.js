@@ -300,7 +300,10 @@ function shoePiece(A, sh, type, f) {
   const rot = -sh * 0.5;
   const tf = (g) => { g.translate(A[0], A[1]); g.rotate(rot); };
   let path, fill, detail;
-  if (type === 'docs') {
+  if (type === 'none') { // barfuß
+    path = (g) => { g.save(); tf(g); g.moveTo(-4.5, -3.5); g.quadraticCurveTo(-6.5, 3, -4, 5.2); g.lineTo(10.5, 5.2); g.quadraticCurveTo(13.5, 4.2, 12, 1.2); g.quadraticCurveTo(8, -2.6, 3.6, -3.5); g.closePath(); g.restore(); };
+    fill = shade(SKIN, f);
+  } else if (type === 'docs') {
     path = (g) => { g.save(); tf(g); g.moveTo(-6, -14); g.lineTo(4.5, -14); g.lineTo(5.5, -6); g.quadraticCurveTo(14.5, -5.5, 16.5, 0); g.lineTo(16.5, 5.2); g.lineTo(-7.2, 5.2); g.lineTo(-7.2, -3); g.closePath(); g.restore(); };
     fill = (g) => { const gr = g.createLinearGradient(A[0], A[1] - 14, A[0], A[1] + 5); gr.addColorStop(0, shade('#3a3434', f)); gr.addColorStop(1, shade('#151212', f)); return gr; };
     detail = (g) => {
@@ -558,6 +561,8 @@ function torsoPieces(o, topCol, extras) {
         g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(-7, -14, 2, 0, 7); g.fill();
       },
     });
+  } else if (top === 'nude') { // ohne Kleidung (unter der Dusche): schlichte hautfarbene Figur
+    P.push({ path: (g) => bodyPath(g, -36, 5, { botCurve: 1.5 }), fill: (g) => hGrad(g, SKIN) });
   } else {
     const ripp = top === 'ripp', mat = top === 'matrose', green = top === 'green';
     P.push({
