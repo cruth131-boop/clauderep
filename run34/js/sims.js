@@ -99,6 +99,11 @@ const SOC = {
   play: { label: 'Laserpointer spielen', icon: '🔴', dur: 18, rel: 9, gain: { fun: 26, social: 8 }, cat: true, pose: ['phone', null], prop: 'laser', far: 46 },
 };
 
+// Easteregg „Techtelmechtel“: [Pose, Versatz x, Höhe über der Bettkante, Blickrichtung] für beide
+const TECH_POS = [[['lie', 4, 20, 1], ['lie', -4, 26, -1]], [['sit', -12, 25, 1], ['lie', 10, 21, 1]], [['cheer', -4, 16, 1], ['collapse', 10, 21, 1]], [['lie', 8, 21, -1], ['sitCuddle', -8, 27, 1]],
+  [['crouch', -14, 18, 1], ['crouch', 14, 18, -1]], [['dance', -2, 16, 1], ['laugh', 18, 16, -1]], [['lie', 6, 26, 1], ['lie', 0, 21, 1]]];
+const TECH_WEAR = ['👙', '👕', '👖', '🧦', '🩲', '👗', '🧦', '🩳', '👟'];
+
 const mkActor = (x, f, z = 0.7) => ({ x, f, z, cy: 0, px: x, py: laneY(f, z), path: [], climb: null, dir: 1, ph: 0, moving: false, v: 0, pose: 'stand', expr: 'normal', prop: null, seed: Math.random() * 10, anchor: null, trans: 0 });
 function goTo(a, x, f, z = 0.7, run = false) {
   a.path = []; a.run = run;
@@ -159,7 +164,7 @@ export class SimsScene {
     this.speed = 1; this.autoFast = false; this.t = 0;
     this.pops = []; this.parts = []; this.dirt = []; this.bubbles = []; this.visitors = []; this.orders = [];
     this.cat = { ...mkActor(380, 0, 0.8), wait: 2, mode: 'sit', hunger: 60 };
-    this.power = true; this.music = false; this.party = 0; this.meal = null; this.dishes = false; this.cake = 0; this.fire = null; this.spider = null; this.pkg = false; this.gifts = false; this.paintP = 0; this.buff = {};
+    this.power = true; this.music = false; this.party = 0; this.meal = null; this.dishes = false; this.cake = 0; this.fire = null; this.spider = null; this.pkg = false; this.gifts = false; this.paintP = 0; this.buff = {}; this.tech = null; this.techCd = 0;
     this.cam = { zoom: 1, x: 0, y: 0, follow: true, hold: 0 }; this.dlg = []; this.dlgCur = null;
     this.buildUi(); this.bindInput();
     if (!this.arcs.home) this.say([['narr', this.cfg.introHint || 'Tippe Möbel, Leute oder den Boden an. Doppelt tippen = rennen · 🔍 = heranzoomen · 📖 = eure Geschichten.']]);
@@ -718,7 +723,9 @@ export class SimsScene {
   }
   release(s) { if (s.anchor) { s.anchor = null; s.trans = 0.3; } s.prop = null; }
   endAct(s, aborted) {
-    const a = s.act; if (!a) return; s.act = null; this.release(s);
+    const a = s.act; if (!a) return;
+    if (this.tech && s.id) this.endTech(false);
+    s.act = null; this.release(s);
     const y = s.py - 86;
     if (a.kind === 'soc') { const w = a.who; w.busy = 0; w.react = null; if (a.sofa && w.anchor) { w.anchor = null; w.trans = 0.3; } if (w === this.cat) this.cat.laser = null; }
     if (a.opt === 'paint') this.paintP = 0;
@@ -827,12 +834,81 @@ export class SimsScene {
   }
   catChase(dt) { const c = this.cat, L = c.laser, dx = L.x - c.x; if (Math.abs(dx) > 5) { c.dir = dx > 0 ? 1 : -1; c.x += c.dir * Math.min(Math.abs(dx), 150 * dt * this.mvK); c.ph += dt * 26; c.mode = 'walk'; } else { c.mode = 'sit'; c.pounce = (c.pounce || 0) + dt; } }
 
+  // ------------------------------------------------------------------ Easteregg: beide machen gleichzeitig einen Powernap
+  stepTech(ds, dm) {
+    const [k, h] = this.people, nap = (s) => s.act?.opt === 'powernap' && s.act.at && s.anchor;
+    if (this.techCd > 0) this.techCd -= dm;
+    const T = this.tech;
+    if (!T) {
+      for (const s of this.people) if (nap(s) && this.other(s).queue.some((q) => q.opt === 'powernap')) s.act.t = Math.min(s.act.t, s.act.dur - 4); // warten, bis der andere auch da ist
+      if (nap(k) && nap(h) && this.techCd <= 0 && !(k.trans > 0) && !(h.trans > 0)) this.startTech();
+      return;
+    }
+    if (!nap(k) || !nap(h)) { this.endTech(false); return; }
+    const bed = FURN.bed, y0 = laneY(bed.f, bed.z);
+    T.t += ds; k.act.t = h.act.t = 2;
+    if ((T.next -= ds) <= 0) { // Stellungswechsel
+      T.next = rand(1.1, 1.6); T.n++; T.flip = !T.flip;
+      if (T.n > TECH_POS.length) { this.endTech(true); return; }
+      const cfg = TECH_POS[T.n - 1];
+      [k, h].forEach((s, i) => { const [pose, dx, up, dir] = cfg[T.flip ? 1 - i : i]; s.tp = pose; s.anchor.x = bed.x + dx; s.anchor.y = y0 - up; s.dir = dir; s.trans = 0.28; });
+      if (T.n > 1) this.pop(bed.x + rand(-20, 20), y0 - 84, pick(['Stellungswechsel! 🔄', 'Und Wechsel! 🔄', 'Andersrum! 🙃', 'Hoppla! 😅', 'Huiii! 🎢']), '#ff9fcd', 9);
+      sfx('heart');
+    }
+    if ((T.cloth -= ds) <= 0) { // Wäsche fliegt durchs Zimmer
+      T.cloth = rand(0.28, 0.5); const d = Math.random() < 0.5 ? -1 : 1;
+      this.parts.push({ e: T.c < TECH_WEAR.length ? TECH_WEAR[T.c] : pick(TECH_WEAR), x: bed.x + rand(-18, 18), y: y0 - 34, vx: d * rand(25, 75), vy: -rand(70, 115), g: 190, r: d * rand(4, 9), t: 0, life: 1.7, s: rand(11, 14) }); T.c++;
+      if (T.c % 2) sfx('zip');
+    }
+    if (Math.random() < ds * 5) this.parts.push({ e: pick(['❤️', '💕', '✨', '💋']), x: bed.x + rand(-40, 40), y: y0 - rand(30, 60), vx: rand(-8, 8), vy: -rand(18, 36), t: 0, life: rand(1, 1.6), s: rand(7, 11) });
+  }
+  startTech() {
+    const c = this.cat;
+    this.tech = { t: 0, next: 0.7, cloth: 0.25, n: 0, c: 0, flip: Math.random() < 0.5 };
+    for (const s of this.people) { s.queue = s.queue.filter((q) => q.player && q.opt !== 'powernap'); s.act.t = 0; s.react = null; s.pjOn = false; }
+    this.closePop(); sfx('heart');
+    this.toast(this.flags.techtel ? '💕 Techtelmechtel!' : '🥚 Easteregg entdeckt: Techtelmechtel! 💕');
+    if (c.perch === 'bed' || (c.f === 1 && c.x < HX + RW && !c.hidden)) { c.perch = null; c.anchor = null; c.goal = null; c.x = Math.max(c.x, PERCH.bed[0] + 24); c.f = 1; c.z = 0.85; c.zoom = 3.5; this.bubble(c, '🙀', 2); sfx('meow'); }
+    const v = this.visitors.find((x) => x.arrived && !x.leaving && !x.pet); if (v) { this.bubble(v, '😳 Ähm … wir hören nichts!', 3); v.react = { pose: 'scared', expr: 'shock', t: 2.5 }; }
+  }
+  endTech(ok) {
+    const T = this.tech; if (!T) return; this.tech = null; this.techCd = 180;
+    const bed = FURN.bed, y0 = laneY(bed.f, bed.z);
+    this.people.forEach((s, i) => { s.tp = null; s.dir = 1; if (s.anchor && s.act?.obj === 'bed') { const sp = bed.spots[s.act.slot ?? i] || bed.spots[0]; s.anchor.x = bed.x + sp.dx; s.anchor.y = y0 - sp.h; s.trans = 0.3; s.act.t = Math.max(0, s.act.dur - 8); s.pjOn = true; } });
+    if (!ok) { this.bubble(this.sims.him, 'Och menno! 🙄', 2.2); return; }
+    for (const s of this.people) { const N = s.needs; N.fun = clamp(N.fun + 40, 0, 100); N.social = clamp(N.social + 50, 0, 100); N.hygiene = clamp(N.hygiene - 12, 0, 100); N.energy = clamp(N.energy - 6, 0, 100); }
+    this.rel.partner = clamp(this.rel.partner + 12, 0, 100);
+    this.burst(bed.x, y0 - 40, 14, '❤️'); sfx('fanfare');
+    this.bubble(this.sims.kim, pick(['😇', 'Powernap. Ganz klar. 😇', 'Hach. 🥰']), 2.6);
+    this.addDirt('🧦', bed.x + 62, 1); this.addDirt('👙', bed.x - 22, 1); // jemand muss das wieder aufräumen
+    if (!this.flags.techtel) { const n = this.o.onTaler?.(10) ?? 0; if (n) this.pop(bed.x, y0 - 70, `+${n} 🪙`, '#ffd23f', 12); }
+    this.flags.techtel = (this.flags.techtel || 0) + 1; this.emit(['techtel']); this.persist();
+  }
+  /** Bildbereich (Weltkoordinaten) grob verpixeln */
+  mosaic(g, x0, y0, x1, y1, cell) {
+    const m = g.getTransform(), cv = g.canvas;
+    const sx = Math.max(0, Math.floor(m.a * x0 + m.e)), sy = Math.max(0, Math.floor(m.d * y0 + m.f));
+    const sw = Math.min(cv.width, Math.ceil(m.a * x1 + m.e)) - sx, sh = Math.min(cv.height, Math.ceil(m.d * y1 + m.f)) - sy;
+    if (sw < 4 || sh < 4) return;
+    const c = Math.max(4, cell * m.a), tw = Math.max(1, Math.round(sw / c)), th = Math.max(1, Math.round(sh / c));
+    const off = this._mos || (this._mos = document.createElement('canvas')); off.width = tw; off.height = th;
+    off.getContext('2d').drawImage(cv, sx, sy, sw, sh, 0, 0, tw, th);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(off, 0, 0, tw, th, sx, sy, sw, sh); g.restore();
+  }
+  drawTechBanner(g, t) {
+    const x = FURN.bed.x, y = laneY(FURN.bed.f, FURN.bed.z) - 88 + Math.sin(t * 6) * 1.5, k = 1 + Math.sin(t * 9) * 0.04;
+    g.save(); g.translate(x, y); g.scale(k, k); g.rotate(Math.sin(t * 4) * 0.03);
+    g.font = '900 12px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round';
+    g.lineWidth = 3.5; g.strokeStyle = '#5a0f3c'; g.strokeText('Techtelmechtel', 0, 0); g.fillStyle = '#ff7ac0'; g.fillText('Techtelmechtel', 0, 0);
+    g.restore(); emoji(g, '💕', x - 54, y - 4, 10, Math.sin(t * 5) * 0.2); emoji(g, '💕', x + 54, y - 4, 10, -Math.sin(t * 5) * 0.2);
+  }
+
   // ------------------------------------------------------------------ Update
   update(dt, V) {
     this.layout(V); this.t += dt;
     const sims = this.people, talking = !!this.dlgCur;
     this.autoFast = sims.every((s) => s.act?.opt === 'sleep' && s.anchor) && this.speed > 0 && !this.q && !this.inc;
-    const sp = this.modal || talking ? 0 : this.autoFast ? 8 : SPEEDS[this.speed];
+    const sp = this.modal || talking ? 0 : this.tech ? Math.min(1, SPEEDS[this.speed]) : this.autoFast ? 8 : SPEEDS[this.speed];
     const dm = dt * MIN_PER_SEC * sp; this.mvK = Math.min(sp, 3); const mdt = dt * this.mvK;
     this.min += dm;
     if (this.min >= 1440) { this.min -= 1440; this.day++; this.persist(); }
@@ -868,6 +944,7 @@ export class SimsScene {
       }
     }
     this.stepCat(dt, dm);
+    this.stepTech(dm / MIN_PER_SEC, dm);
     // Besuch
     const guests = this.visitors;
     for (const v of guests) {
@@ -910,7 +987,7 @@ export class SimsScene {
     if (this.mark && (this.mark.t += dt) > 1.2) this.mark = null;
     for (const b of this.bubbles) b.t += dt; this.bubbles = this.bubbles.filter((b) => b.t < b.dur);
     for (const p of this.pops) { p.t += dt; p.y -= 14 * dt; } this.pops = this.pops.filter((p) => p.t < 1.8);
-    for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; } this.parts = this.parts.filter((p) => p.t < p.life);
+    for (const p of this.parts) { p.t += dt; p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; } this.parts = this.parts.filter((p) => p.t < p.life);
     if (Math.floor(this.t / 20) !== Math.floor((this.t - dt) / 20)) this.persist();
     this.stepCam(dt); this.refreshUi(false);
   }
@@ -921,6 +998,7 @@ export class SimsScene {
   /** Pose, Gegenstand und Gesichtsausdruck aus dem, was die Figur gerade tut */
   pose(a, dt) {
     this.place(a, dt);
+    if (this.tech && a.tp) { a.pose = a.tp; a.prop = null; a.expr = 'happy'; a.pj = false; stepRig(a, dt, this.t); return; }
     const act = a.act, md = a.needs ? this.mood(a) : 70;
     let pose = 'stand', prop = null, expr = a.needs ? (md < 30 ? 'sad' : md > 65 ? 'happy' : 'normal') : 'happy';
     if (a.collapsed > 0) { pose = 'collapse'; expr = 'sad'; }
@@ -979,17 +1057,19 @@ export class SimsScene {
     }
     const c = this.cat; if (!c.hidden) list.push({ z: c.anchor ? c.anchor.z + 0.03 : c.z, fn: () => this.drawCat(g, t) });
     list.sort((p, q) => p.z - q.z).forEach((e) => e.fn());
+    if (this.tech) { const y0 = laneY(FURN.bed.f, FURN.bed.z); this.mosaic(g, FURN.bed.x - 58, y0 - 102, FURN.bed.x + 58, y0 + 4, 6.5); }
     if (this.spider) { const s = this.spider; g.strokeStyle = 'rgba(40,40,40,0.5)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(s.x, 60); g.lineTo(s.x, s.y); g.stroke(); emoji(g, '🕷️', s.x + Math.sin(t * 3) * 2, s.y + Math.sin(t * 2) * 3, 12); }
     if (c.laser) { const y = laneY(c.f, c.z) - 2, lx = c.laser.x + Math.sin(t * 9) * 2; g.strokeStyle = 'rgba(255,40,40,0.35)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(A.px + A.dir * 10, A.py - 46); g.lineTo(lx, y); g.stroke(); g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc(lx, y, 2.2, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,60,60,0.35)'; g.beginPath(); g.arc(lx, y, 4.5, 0, TAU); g.fill(); }
     // Licht: nachts sind nur Zimmer hell, in denen jemand wach ist; bei Stromausfall ist alles dunkel
-    const lit = [0, 0, 0, 0, 0, 0]; for (const s of [...sims, ...this.visitors]) if (!(s.needs && this.asleep(s))) lit[roomOf(s.px, s.climb ? s.climb.to : s.f)] = 1;
+    const lit = [0, 0, 0, 0, 0, 0]; for (const s of [...sims, ...this.visitors]) if (this.tech || !(s.needs && this.asleep(s))) lit[roomOf(s.px, s.climb ? s.climb.to : s.f)] = 1;
     S.dark = lit.map((on) => (!this.power ? 0.62 * Math.max(0.55, nightK) : nightK > 0.5 ? (on ? 0 : (nightK - 0.5) * 1.1) : 0));
     drawDark(g, S);
     if (this.power && nightK > 0.5) for (let ri = 0; ri < 6; ri++) if (lit[ri]) { const f = ri < 3 ? 1 : 0, rx = HX + (ri % 3) * RW; g.fillStyle = `rgba(255,214,130,${(nightK - 0.5) * 0.16})`; g.fillRect(rx, f ? 58 : FY[1] + 6, RW, FY[f] - (f ? 58 : FY[1] + 6)); }
     // Überlagerungen: Fortschritt, Gedanken, Sprechblasen, Effekte
     for (const s of sims) this.drawOverlay(g, s, t);
     for (const v of this.visitors) if (v.talkTo && !v.moving && Math.floor(t / 3 + v.seed) % 2) iconBubble(g, v.px + 12, v.py - 96, ['☀️', '🍷', '😂', '🏡', '🎵'][Math.floor(t / 3 + v.seed * 3) % 5]);
-    for (const p of this.parts) { g.globalAlpha = clamp(1 - p.t / p.life, 0, 1); emoji(g, p.e, p.x, p.y, p.s); } g.globalAlpha = 1;
+    for (const p of this.parts) { g.globalAlpha = clamp(1 - p.t / p.life, 0, 1); emoji(g, p.e, p.x, p.y, p.s, p.r ? p.r * p.t : 0); } g.globalAlpha = 1;
+    if (this.tech) this.drawTechBanner(g, t);
     for (const b of this.bubbles) { const a = b.a; if (a.hidden) continue; speech(g, a.px, a.py - (a === c ? 30 : a.anchor ? 52 : 88), b.text, a === this.sims.kim ? '#d62f86' : '#222'); }
     for (const p of this.pops) { g.globalAlpha = clamp(1.8 - p.t, 0, 1); g.font = `900 ${p.size}px ui-rounded, system-ui, sans-serif`; g.textAlign = 'center'; g.lineWidth = 2.6; g.strokeStyle = 'rgba(0,0,0,0.6)'; g.strokeText(p.text, p.x, p.y); g.fillStyle = p.color; g.fillText(p.text, p.x, p.y); } g.globalAlpha = 1;
     g.restore();
@@ -1014,6 +1094,7 @@ export class SimsScene {
   }
   // Fortschritt und Gedanken über dem Kopf
   drawOverlay(g, s, t) {
+    if (this.tech) return;
     const a = s.act, lying = s.anchor?.mode === 'lie';
     const x = s.px - (lying ? 26 : 0), top = s.py - (s.anchor ? (lying ? 26 : s.anchor.mode === 'in' ? 92 : 58) : 96);
     if (a) {
