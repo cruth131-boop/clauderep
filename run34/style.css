@@ -422,3 +422,42 @@ input[type=password] {
 .sm-person { background: rgba(255,255,255,.08); border: 0; border-radius: 12px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; }
 .sm-person img, .sm-av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: rgba(255,255,255,.1); flex: none; }
 h3 .sm-av { width: 26px; height: 26px; }
+/* „Daheim“ – Überarbeitung: Anzeige links, Tagebuch, Dialoge */
+.sm-left { position: absolute; left: calc(6px + var(--safe-l)); top: calc(6px + var(--safe-t)); width: 188px; display: flex; flex-direction: column; gap: 5px; pointer-events: none !important; }
+.sm-left > * { pointer-events: auto; }
+.sm-card { background: var(--panel); border: 2px solid rgba(255,255,255,.18); border-radius: 14px; padding: 6px 8px; display: grid; grid-template-columns: 38px 1fr; gap: 5px 8px; align-items: center; }
+#sm-face { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: rgba(255,255,255,.1); }
+.sm-who { min-width: 0; } .sm-who b { font-size: 14px; display: block; line-height: 1.1; } .sm-who small { font-size: 11px; color: var(--muted); font-weight: 700; }
+.sm-needs { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+.sm-need { display: flex; align-items: center; gap: 4px; }
+.sm-need em { font-style: normal; font-size: 12px; width: 16px; text-align: center; line-height: 1; }
+.sm-need i { flex: 1; height: 7px; border-radius: 7px; background: rgba(255,255,255,.15); overflow: hidden; display: block; }
+.sm-need u { display: block; height: 100%; border-radius: 7px; transition: width .3s; text-decoration: none; }
+.sm-need.low em { animation: smblink .5s infinite alternate; }
+@keyframes smblink { from { opacity: 1; } to { opacity: .25; } }
+#sims-ui .sm-quest { text-align: left; background: var(--panel); border: 2px solid rgba(255,210,63,.55); border-radius: 14px; padding: 6px 9px; font-size: 11px; line-height: 1.25; font-weight: 700; max-height: 46vh; overflow: hidden; }
+.sm-quest b { display: block; font-size: 12px; color: var(--gold); } .sm-quest b.warn { color: #ff8a8a; }
+.sm-quest small { display: block; color: var(--muted); }
+.sm-quest ul { list-style: none; margin: 3px 0 0; padding: 0; } .sm-quest li { margin-top: 2px; }
+.sm-quest li.ok { color: var(--mint); opacity: .85; } .sm-quest li em { font-style: normal; color: var(--gold); }
+#sm-zoom.on { background: var(--pink); }
+.sm-lock { color: var(--muted); font-size: 11px; flex: none; }
+.sm-tx .sm-bar { width: 100%; height: 6px; margin-top: 3px; }
+#sm-dialog { position: absolute; left: calc(204px + var(--safe-l)); right: calc(8px + var(--safe-r)); margin: 0 auto; top: calc(6px + var(--safe-t)); width: min(540px, 94vw); background: rgba(27,16,53,.96); border: 2px solid var(--gold); border-radius: 18px; padding: 8px 12px; display: flex; gap: 10px; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.5); cursor: pointer; animation: pop .15s; }
+#sm-dface { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); flex: none; background: rgba(255,255,255,.1); }
+.sm-dtext { flex: 1; min-width: 0; } #sm-dname { color: var(--gold); font-size: 12px; } #sm-dname:empty { display: none; }
+#sm-dline { margin: 1px 0 0; font-size: 14px; line-height: 1.25; }
+#sm-dialog.narr #sm-dline { font-style: italic; color: #e9dcff; }
+#sm-dopts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } #sm-dopts:empty { display: none; }
+#sm-dopts .btn { font-size: 13px; padding: 6px 10px; text-align: left; }
+.sm-dnext { color: var(--gold); font-size: 18px; animation: smblink .6s infinite alternate; } #sm-dialog.ask .sm-dnext { display: none; }
+@media (max-width: 619px) {
+  .sm-left { top: calc(44px + var(--safe-t)); right: 6px; width: auto; flex-direction: row; align-items: flex-start; }
+  .sm-card { flex: 1.1; grid-template-columns: 30px 1fr; padding: 4px 6px; } #sm-face { width: 30px; height: 30px; }
+  #sims-ui .sm-quest { flex: 1; max-height: 62px; }
+  #sm-dialog { left: 0; right: 0; top: auto; bottom: calc(54px + var(--safe-b)); }
+  .sm-hint { display: none; }
+  .sims-top { gap: 4px; right: 6px; } .sims-top > * { padding: 4px 6px; font-size: 11px; } .sm-speed button { padding: 4px 6px; }
+  .sims-bottom { left: 6px; right: 6px; gap: 4px; justify-content: flex-end; }
+  #sm-queue { position: absolute; right: 0; bottom: 46px; }
+}

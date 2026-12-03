@@ -135,10 +135,11 @@ function computePose(pose, phase) {
  */
 export function drawCharacter(g, x, footY, opt) {
   const { pose = 'run', phase = 0, outfit, expr = 'normal', scale = 1, faceKey = 'her', rot = 0, t = 0 } = opt;
-  const P = computePose(pose, phase);
+  const P = opt.P || computePose(pose, phase); // opt.P: frei vorgegebene Pose (Lebens-Sim)
   const o = outfit;
   const top = o.top;
-  const topCol = FIXED_TOP[top] || (OUTFIT_PARTS.topColor.options[o.topColor]?.color || '#2c3157');
+  EDGE = opt.build === 'm' ? EDGE_M : EDGE_F;
+  const topCol = o.topHex || FIXED_TOP[top] || (OUTFIT_PARTS.topColor.options[o.topColor]?.color || '#2c3157');
   const extras = new Set(o.extra || []);
 
   const hip = [0, P.hipY];
@@ -148,7 +149,8 @@ export function drawCharacter(g, x, footY, opt) {
     return { th, sh, k, a };
   });
   let dy;
-  if (pose !== 'jump' && pose !== 'dead') dy = -(Math.max(...legPts.map((l) => l.a[1])) + 5);
+  if (P.dy != null) dy = P.dy;
+  else if (pose !== 'jump' && pose !== 'dead') dy = -(Math.max(...legPts.map((l) => l.a[1])) + 5);
   else dy = -(L_THIGH + L_SHIN - 6 + P.hipY);
 
   g.save();
@@ -176,6 +178,11 @@ export function drawCharacter(g, x, footY, opt) {
   drawHead(g, neck, P.lean, expr, faceKey, extras, t, opt);
   if (extras.has('scarf')) drawScarfWrap(g, neck, P.lean);
   drawGroup(g, armPieces(shoulder, P.arms[1], top, topCol, 1));
+  if (opt.after) { // Gegenstände in der Hand o. Ä. (lokale Koordinaten der Figur)
+    const hand = ([up, fo]) => { const E = pt(shoulder[0], shoulder[1], up, L_UPPER); return pt(E[0], E[1], fo, L_FORE); };
+    opt.after(g, { hands: [hand(P.arms[0]), hand(P.arms[1])], neck, hip, shoulder });
+  }
+  EDGE = EDGE_F;
   g.restore();
 }
 
@@ -438,8 +445,12 @@ function armPieces(S, [up, fo], top, topCol, f) {
 // ---------------------------------------------------------------------------
 // Torso (lokal: Hüfte = Ursprung, oben = -y, vorne = +x)
 // ---------------------------------------------------------------------------
-const EDGE = [[-36, -8, 8.5], [-34, -10, 10.4], [-30, -10.2, 11.8], [-26, -10, 12.4], [-22, -9.4, 11.2], [-18, -8.7, 9.4],
+const EDGE_F = [[-36, -8, 8.5], [-34, -10, 10.4], [-30, -10.2, 11.8], [-26, -10, 12.4], [-22, -9.4, 11.2], [-18, -8.7, 9.4],
   [-14, -8.4, 8.6], [-9, -9.4, 9.6], [-4, -10.4, 10.6], [0, -10.8, 10.9], [5, -10.4, 10.6]];
+// geraderer Oberkörper (opt.build = 'm')
+const EDGE_M = [[-36, -9, 9.4], [-34, -11, 11], [-30, -11.4, 11.4], [-26, -11.2, 11.2], [-22, -10.8, 10.8], [-18, -10.4, 10.4],
+  [-14, -10.1, 10.1], [-9, -10, 10], [-4, -10.2, 10.3], [0, -10.4, 10.5], [5, -10.2, 10.3]];
+let EDGE = EDGE_F;
 function edgeAt(y) {
   if (y <= EDGE[0][0]) return [EDGE[0][1], EDGE[0][2]];
   for (let i = 1; i < EDGE.length; i++) {
@@ -808,7 +819,7 @@ function drawHead(g, neck, lean, expr, faceKey, extras, t, opt = {}) {
   const m = faceMeta(name);
   g.save();
   g.translate(neck[0] + 1, neck[1] + 2);
-  g.rotate(lean * 0.55 + (expr === 'shock' ? Math.sin(t * 40) * 0.08 : 0));
+  g.rotate(lean * 0.55 + (opt.headTilt || 0) + (expr === 'shock' ? Math.sin(t * 40) * 0.08 : 0));
   // Hals
   g.fillStyle = SKIN; g.fillRect(-4, -6, 8, 9);
   if (opt.headScale) g.scale(opt.headScale, opt.headScale);
