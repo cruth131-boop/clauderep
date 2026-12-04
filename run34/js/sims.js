@@ -516,11 +516,21 @@ export class SimsScene {
     const ci = this.arcs[arc.id] || 0, ch = arc.chapters[ci];
     const q = this.q = { arc, ci, ch, goals: (ch.goals || []).map((g) => ({ ...g, c: 0, n: g.n || 1, done: false })), phase: 'wait', guests: [], t: 0 };
     if (ch.as && this.activeId !== ch.as) { this.activeId = ch.as; this._hud = null; this.cam.follow = true; }
+    for (const g of q.goals) if (this.ownedGoal(g)) { g.done = true; g.c = g.n; }
+    const needPpl = Math.max(0, ...q.goals.map((g) => (g.ev === 'invite' ? g.n : g.ev === 'party' ? 3 : 0)));
+    if (needPpl) this.ensureKnown(needPpl + this.visitors.length); // sonst ließe sich niemand einladen
     for (const s of [].concat(ch.setup || [])) this.setup(s);
     (ch.guests || []).forEach((w, i) => { const o = typeof w === 'string' ? { face: this.cast(w) } : w; if (o.face && !this.visitors.some((v) => v.face === o.face)) q.guests.push(this.addVisitor(o, i, { story: true })); });
     if (ch.keep) for (const v of this.visitors) { v.story = true; v.stay = 9999; if (!q.guests.includes(v)) q.guests.push(v); }
     if (ch.flee) { const fl = { ...mkActor(DOOR_X - 30, 0, 0.8), face: ch.flee.face, fleeing: true, line: ch.flee.line, hide: ch.flee.hide, run: true }; fl.look = guestLook(fl.face, { male: true, suit: 'track' }); goTo(fl, FURN.shower.x, 1, 0.7, true); this.visitors.push(fl); this.known.add(fl.face); }
     if (ch.music) { this.music = true; playMusic(ch.music); }
+    for (const g of q.goals) { const m = /^soc:(\w+)@guest$/.exec(g.ev || ''), min = m && SOC[m[1]]?.minRel; if (min) for (const v of this.visitors) if (v.face && !v.pet) this.rel[v.face] = Math.max(this.rel[v.face] || 0, min); } // nötige Vertrautheit ist da
+  }
+  /** Kaufziele gelten als erfüllt, wenn der Gegenstand schon im Haus steht */
+  ownedGoal(g) { const m = /^buy:(\w+)$/.exec(g.ev || ''); if (!m) return false; return m[1] === 'deco' ? DECO.every((d) => this.has(d)) : ITEMS.some((i) => i[0] === m[1]) && this.has(m[1]); }
+  ensureKnown(n) {
+    const pool = [...['friend1', 'friend2', 'friend3', 'mom', 'dad'].map((r) => this.cfg.cast?.[r]), ...(assets.config.allGuests || [])].filter((f) => f && f !== 'kim' && faceSrc(f));
+    for (const f of pool) { if (this.known.size >= n) break; this.known.add(f); }
   }
   setup(s) {
     const c = this.cat;
@@ -582,7 +592,7 @@ export class SimsScene {
       const g0 = q.guests[0];
       if (!g0 || g0.arrived || q.t > 9) { q.phase = 'intro'; this._qh = null; this.say(q.ch.say, () => { const c = q.ch.choice; if (c?.first) this.ask(c.who, c.q, c.a, (a) => this.choose(a, () => { q.phase = 'active'; })); else q.phase = 'active'; }); }
     } else if (q.phase === 'active') {
-      if (Math.floor(q.t * 2) !== Math.floor((q.t - dt) * 2)) { let ch = false; for (const g of q.goals) if (g.st) { const d = this.cond(g.st); if (d !== g.done) { g.done = d; ch = true; } } if (ch) this._qh = null; }
+      if (Math.floor(q.t * 2) !== Math.floor((q.t - dt) * 2)) { let ch = false; for (const g of q.goals) if (g.st) { const d = this.cond(g.st); if (d !== g.done) { g.done = d; ch = true; } } else if (!g.done && this.ownedGoal(g)) { g.done = true; g.c = g.n; ch = true; } if (ch) this._qh = null; }
       if (q.goals.every((g) => g.done)) {
         q.phase = 'outro'; sfx('fanfare');
         const fin = () => this.say(q.ch.end, () => this.finishChapter());
